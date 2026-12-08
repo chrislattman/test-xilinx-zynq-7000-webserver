@@ -1,0 +1,8 @@
+// Slot image: what goes into slot A (0x200000) or B (0x880000), and the file
+// uploaded through the web page. The FSBL is the same build as the selector's.
+slot:
+{
+	[bootloader] ../platform/zynq_fsbl/build/fsbl.elf
+	../platform/export/platform/hw/sdt/artyz7_wrapper.bit
+	../freertos_lwip_web_server/build/freertos_lwip_web_server.elf
+}

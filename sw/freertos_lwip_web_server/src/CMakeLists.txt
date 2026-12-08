@@ -28,8 +28,25 @@ endif()
 collect (PROJECT_LIB_SOURCES server.c)
 collect (PROJECT_LIB_SOURCES xemacpsif_physpeed.c)
 collect (PROJECT_LIB_SOURCES network.c)
+collect (PROJECT_LIB_SOURCES ota.c)
 collector_list (_sources PROJECT_LIB_SOURCES)
 list (APPEND _sources ${USER_COMPILE_SOURCES})
+
+# Web pages for lwIP httpd, compiled in from html/ (fs.c includes the
+# generated file through HTTPD_FSDATA_FILE, set in UserConfig.cmake)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set(WEB_PAGES
+    ${CMAKE_SOURCE_DIR}/html/index.html
+    ${CMAKE_SOURCE_DIR}/html/status.json
+    ${CMAKE_SOURCE_DIR}/html/upload.json
+    ${CMAKE_SOURCE_DIR}/html/busy.json
+    ${CMAKE_SOURCE_DIR}/html/404.html)
+set(WEB_FSDATA ${CMAKE_BINARY_DIR}/include/fsdata_web.inc)
+add_custom_command(OUTPUT ${WEB_FSDATA}
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/makefsdata.py ${WEB_FSDATA} ${WEB_PAGES}
+    DEPENDS ${CMAKE_SOURCE_DIR}/makefsdata.py ${WEB_PAGES}
+    COMMENT "Generating web pages for httpd")
+list (APPEND _sources ${WEB_FSDATA})
 linker_gen("${CMAKE_SOURCE_DIR}/linker_files/")
 string(APPEND CMAKE_C_FLAGS ${USER_COMPILE_OPTIONS})
 string(APPEND CMAKE_CXX_FLAGS ${USER_COMPILE_OPTIONS})

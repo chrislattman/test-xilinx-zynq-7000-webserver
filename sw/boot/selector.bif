@@ -1,0 +1,7 @@
+// A/B selector image, programmed once at QSPI offset 0x0. Only the FSBL:
+// with the multiboot register at 0 it reads the boot record and resets into
+// slot A or B (see ../platform/zynq_fsbl/ota_select.c).
+selector:
+{
+	[bootloader] ../platform/zynq_fsbl/build/fsbl.elf
+}

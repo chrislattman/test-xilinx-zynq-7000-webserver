@@ -12,6 +12,11 @@ enable_language(C ASM CXX)
 # Example : Adding VERBOSE=1 will pass -DVERBOSE=1 to the compiler.
 set(USER_COMPILE_DEFINITIONS
 "LWIP_SO_RCVTIMEO=1"
+"HTTPD_SERVER_PORT=8080"
+"HTTPD_FSDATA_FILE=\"fsdata_web.inc\""
+"LWIP_HTTPD_SSI=1"
+"LWIP_HTTPD_SSI_INCLUDE_TAG=0"
+"LWIP_HTTPD_SUPPORT_POST=1"
 )
 
 # Undefine any previously specified compiler definitions, either built in or provided with a -D option
@@ -27,6 +32,7 @@ set(USER_UNDEFINED_SYMBOLS
 # Example 3: Adding ${CMAKE_SOURCE_DIR}/data/include to add data/include from this project.
 
 set(USER_INCLUDE_DIRECTORIES
+"${CMAKE_SOURCE_DIR}/../../ota_boot"
 )
 
 #Add any source below, they will be added as Compile sources.
@@ -34,6 +40,10 @@ set(USER_INCLUDE_DIRECTORIES
 #Example 2: Adding ../../common/helloworld.c will consider the path as relative to this component directory
 #Example 3: Adding ${MY_ENV}/data/helloworld.c are expanded using project-specific environment settings.
 set(USER_COMPILE_SOURCES
+"${CMAKE_SOURCE_DIR}/../../ota_boot/boot_record.c"
+"${CMAKE_SOURCE_DIR}/../../ota_boot/qspi_flash.c"
+"${CMAKE_INCLUDE_PATH}/src/apps/http/httpd.c"
+"${CMAKE_INCLUDE_PATH}/src/apps/http/fs.c"
 )
 
 # -----------------------------------------

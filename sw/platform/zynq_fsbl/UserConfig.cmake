@@ -27,6 +27,7 @@ set(USER_UNDEFINED_SYMBOLS
 # Example 3: Adding ${CMAKE_SOURCE_DIR}/data/include to add data/include from this project.
 
 set(USER_INCLUDE_DIRECTORIES
+"${CMAKE_SOURCE_DIR}/../../ota_boot"
 )
 
 #Add any source below, they will be added as Compile sources.
@@ -34,6 +35,8 @@ set(USER_INCLUDE_DIRECTORIES
 #Example 2: Adding ../../common/helloworld.c will consider the path as relative to this component directory
 #Example 3: Adding ${MY_ENV}/data/helloworld.c are expanded using project-specific environment settings.
 set(USER_COMPILE_SOURCES
+"${CMAKE_SOURCE_DIR}/../../ota_boot/boot_record.c"
+"${CMAKE_SOURCE_DIR}/../../ota_boot/qspi_flash.c"
 )
 
 # -----------------------------------------

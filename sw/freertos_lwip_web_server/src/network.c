@@ -45,7 +45,7 @@
 #include "lwip/dhcp.h"
 #endif
 
-// server.c only speaks IPv4 (AF_INET); the template's IPv6 path was dropped
+// IPv4 only (DHCP and the static fallback); the template's IPv6 path was dropped
 #if LWIP_IPV6 == 1
 #error "IPv6 is not supported; disable lwip220_ipv6_enable in the BSP"
 #endif

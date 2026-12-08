@@ -1,7 +1,7 @@
 /*
  * Ethernet bring-up for the Zynq-7000 (Arty Z7): lwIP, the GEM0 MAC, the
  * Realtek PHY, and DHCP. Plays the role that pico/cyw43_arch.h plays in
- * ../test-bare-metal-pico-webserver, so server.c only deals with sockets.
+ * ../test-bare-metal-pico-webserver, so server.c only deals with the web server.
  */
 #ifndef NETWORK_H
 #define NETWORK_H

@@ -118,6 +118,7 @@
 #include "xil_exception.h"
 #include "xstatus.h"
 #include "fsbl_hooks.h"
+#include "ota_select.h"
 #ifndef SDT
 #include "xtime_l.h"
 #else
@@ -396,6 +397,11 @@ int main(void)
 		InitQspi();
 		MoveImage = QspiAccess;
 		fsbl_printf(DEBUG_INFO,"QSPI Init Done \r\n");
+		/*
+		 * A/B update: at offset 0 this FSBL is the slot selector and
+		 * does not return (see ota_select.h)
+		 */
+		OtaSelectorRun();
 	} else
 #endif
 
@@ -606,6 +612,12 @@ void FsblFallback(void)
 	u32 Status;
 	u32 HandoffAddr;
 	u32 BootModeRegister;
+
+	/*
+	 * A/B update: a failing slot is marked not bootable and the
+	 * selector picks the other one (does not return; see ota_select.h)
+	 */
+	OtaSlotFailed();
 
 	/*
 	 * Read bootmode register
