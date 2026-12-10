@@ -43,15 +43,26 @@ static bool (*wait_hook)(void);
 static u8 tx[OVERHEAD + READ_CHUNK];
 static u8 rx[OVERHEAD + READ_CHUNK];
 
+/* A command that returns data (RDID, RDSR, READ). The driver sends the real
+ * tx bytes only for the first word after the command when a receive buffer is
+ * given, and dummy bytes after that, so commands that send data must use
+ * xfer_tx(). */
 static bool xfer(u32 len)
 {
     return XQspiPs_PolledTransfer(&qspi, tx, rx, len) == XST_SUCCESS;
 }
 
+/* A command that only sends (WREN, SE, PP), like AMD's
+ * xqspips_flash_polled_example.c: no receive buffer */
+static bool xfer_tx(u32 len)
+{
+    return XQspiPs_PolledTransfer(&qspi, tx, NULL, len) == XST_SUCCESS;
+}
+
 static bool write_enable(void)
 {
     tx[0] = CMD_WREN;
-    return xfer(1);
+    return xfer_tx(1);
 }
 
 static void set_addr(u8 cmd, uint32_t offset)
@@ -163,7 +174,7 @@ bool qspi_flash_erase_sector(uint32_t offset)
         return false;
     }
     set_addr(CMD_SE, offset);
-    if (!xfer(OVERHEAD)) {
+    if (!xfer_tx(OVERHEAD)) {
         return false;
     }
     return wait_ready(ERASE_POLLS, ERASE_SLEEPS, true);
@@ -189,7 +200,7 @@ bool qspi_flash_program_verify(uint32_t offset, const uint8_t *src, uint32_t len
         }
         set_addr(CMD_PP, offset);
         memcpy(tx + OVERHEAD, p, n);
-        if (!xfer(OVERHEAD + n) || !wait_ready(PROGRAM_POLLS, 1, false)) {
+        if (!xfer_tx(OVERHEAD + n) || !wait_ready(PROGRAM_POLLS, 1, false)) {
             return false;
         }
         offset += n;

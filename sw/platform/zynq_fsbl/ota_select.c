@@ -4,6 +4,11 @@
 #include "xil_io.h"
 #include "xil_printf.h"
 #include "xdevcfg_hw.h"
+#include "bspconfig.h"
+#include "xparameters.h"
+#ifdef XPAR_XUARTPS_0_BASEADDR
+#include "xuartps_hw.h"
+#endif
 
 #include "fsbl.h"
 #include "pcap.h"
@@ -23,6 +28,12 @@ static u32 multiboot(void)
  * is already unlocked (main() does that first). */
 static void reset_to(u32 offset)
 {
+#if defined(STDOUT_BASEADDRESS) && defined(XPAR_XUARTPS_0_BASEADDR)
+    /* Let the UART finish sending, or the last message is cut off by the
+     * reset (same as OutputStatus() in main.c) */
+    while ((Xil_In32(STDOUT_BASEADDRESS + XUARTPS_SR_OFFSET) & XUARTPS_SR_TXEMPTY) == 0) {
+    }
+#endif
     Xil_Out32(MULTIBOOT_REG, offset / OTA_MULTIBOOT_STEP);
     /* Not a fallback: clear our marks so the BootROM boots normally */
     ClearFSBLIn();

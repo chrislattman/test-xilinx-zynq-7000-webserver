@@ -118,7 +118,10 @@ The FSBL is built from `sw/platform/zynq_fsbl`. If Vitis regenerates the platfor
 4. Set the boot mode jumper (JP4) to QSPI, and power-cycle the board. On the first boot the selector creates the
    boot record and boots slot A.
 
-After this, build a new `sw/boot/build/BOOT.BIN` with `make_boot.sh` and upload it from the web page.
+After this, updates go through the web page: rebuild the app (or the bitstream), run `make_boot.sh` again, and
+upload `sw/boot/build/BOOT.BIN`. The same file works in either slot, so you don't need a new one just because the
+other slot is the target. Uploading the image you just programmed into slot A is a good first test: it goes into
+slot B and boots the same firmware from there.
 
 Things that have not been tested on hardware yet:
 
