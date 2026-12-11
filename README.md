@@ -17,7 +17,7 @@ Plug the board into your router. It gets an address over DHCP and prints it on t
 
 With nothing to answer DHCP, the board uses `192.168.1.10`. Give the PC's wired interface a static address on the same subnet. Leave out the gateway so your other connection (e.g. Wi-Fi) stays the default route:
 
-```sh
+```
 nmcli con mod "Wired connection 1" ipv4.method manual ipv4.addresses 192.168.1.2/24 ipv4.gateway "" ipv4.never-default yes
 nmcli con up "Wired connection 1"
 ```
@@ -36,7 +36,7 @@ The `/24` mask (`255.255.255.0`) puts every `192.168.1.x` address on one network
 
 To switch the profile back to DHCP:
 
-```sh
+```
 nmcli con mod "Wired connection 1" ipv4.method auto ipv4.addresses "" ipv4.never-default no
 nmcli con up "Wired connection 1"
 ```
@@ -102,13 +102,13 @@ The FSBL is built from `sw/platform/zynq_fsbl`. If Vitis regenerates the platfor
 1. Build the FSBL and the app in Vitis 2025.2.
 2. Build the boot images. Run this from a shell where `<Vitis>/settings64.sh` has been sourced:
 
-   ```sh
-   sw/boot/make_boot.sh    # creates sw/boot/build/selector.bin and sw/boot/build/BOOT.BIN
+   ```
+   sw/boot/make_boot.sh
    ```
 
 3. Program both images over JTAG. The selector goes at offset 0 and the first app image into slot A:
 
-   ```sh
+   ```
    program_flash -f sw/boot/build/selector.bin -offset 0x0 -flash_type qspi-x4-single \
        -fsbl sw/platform/zynq_fsbl/build/fsbl.elf -verify
    program_flash -f sw/boot/build/BOOT.BIN -offset 0x200000 -flash_type qspi-x4-single \
@@ -119,7 +119,14 @@ The FSBL is built from `sw/platform/zynq_fsbl`. If Vitis regenerates the platfor
    boot record and boots slot A.
 
 After this, updates go through the web page: rebuild the app (or the bitstream), run `make_boot.sh` again, and
-upload `sw/boot/build/BOOT.BIN`. The same file works in either slot, so you don't need a new one just because the
+upload `sw/boot/build/BOOT.BIN`. To upload with `curl` instead (same as submitting the form):
+
+```
+curl -F file=@sw/boot/build/BOOT.BIN http://<board-ip>:8080/upload
+curl http://<board-ip>:8080/status.json    # after the reboot: check last_update
+```
+
+The same file works in either slot, so you don't need a new one just because the
 other slot is the target. Uploading the image you just programmed into slot A is a good first test: it goes into
 slot B and boots the same firmware from there.
 
